@@ -48,7 +48,7 @@ def make_captions(lines, duration):
     entries = []
     for line, weight in zip(usable, weights):
         span = duration * weight / total
-        wrapped = "\\N".join(textwrap.wrap(line, width=34))
+        wrapped = "\n".join(textwrap.wrap(line, width=30))
         entries.append(
             f"{len(entries)+1}\n{timestamp(cursor)} --> {timestamp(cursor+span)}\n{wrapped}\n"
         )
@@ -75,7 +75,7 @@ def main():
         "ffmpeg", "-y",
         "-loop", "1", "-framerate", "30", "-i", str(BG),
         "-i", str(AUDIO),
-        "-vf", f"subtitles={SRT}:force_style='FontName=DejaVu Sans,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=250'",
+        "-vf", f"subtitles={SRT}:force_style='FontName=DejaVu Sans,FontSize=48,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=250'",
         "-c:v", "libx264", "-tune", "stillimage",
         "-c:a", "aac", "-b:a", "192k",
         "-pix_fmt", "yuv420p", "-shortest",
