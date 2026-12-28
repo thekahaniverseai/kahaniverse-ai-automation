@@ -21,8 +21,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install free text-to-speech package
-        run: pip install edge-tts
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Install free Python packages
+        run: pip install edge-tts pillow
 
       - name: Generate a starter story draft
         run: python scripts/generate_story.py
@@ -30,11 +35,15 @@ jobs:
       - name: Generate Hinglish voice
         run: python scripts/generate_voice.py
 
-      - name: Save story and voice
+      - name: Create vertical story video
+        run: python scripts/create_video.py
+
+      - name: Save story, voice and video
         uses: actions/upload-artifact@v4
         with:
-          name: kahaniverse-story-and-voice
+          name: kahaniverse-story-voice-video
           path: |
             output/story.txt
             output/voice.mp3
+            output/kahaniverse-short.mp4
           retention-days: 7
