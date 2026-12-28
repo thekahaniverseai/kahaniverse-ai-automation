@@ -21,12 +21,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install free text-to-speech package
+        run: pip install edge-tts
+
       - name: Generate a starter story draft
         run: python scripts/generate_story.py
 
-      - name: Save story draft
+      - name: Generate Hinglish voice
+        run: python scripts/generate_voice.py
+
+      - name: Save story and voice
         uses: actions/upload-artifact@v4
         with:
-          name: kahaniverse-story-draft
-          path: output/story.txt
+          name: kahaniverse-story-and-voice
+          path: |
+            output/story.txt
+            output/voice.mp3
           retention-days: 7
