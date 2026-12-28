@@ -91,7 +91,7 @@ def captions(lines,duration):
     weights=[max(1,len(x)) for x in lines]; total=sum(weights); pos=0; entries=[]
     for i,(line,weight) in enumerate(zip(lines,weights)):
         span=duration*weight/total
-        wrapped="\\N".join(textwrap.wrap(line,30))
+        wrapped="\n".join(textwrap.wrap(line,30))
         entries.append(f"{i+1}\n{stamp(pos)} --> {stamp(pos+span)}\n{wrapped}\n"); pos+=span
     SRT.write_text("\n".join(entries),encoding="utf-8")
 
