@@ -1,0 +1,32 @@
+name: KahaniVerse AI - Daily Story Drafts
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 09:00, 14:00 and 20:00 India time (UTC)
+    - cron: "30 3,8,14 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  generate-story:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate a starter story draft
+        run: python scripts/generate_story.py
+
+      - name: Save story draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: kahaniverse-story-draft
+          path: output/story.txt
+          retention-days: 7
