@@ -29,7 +29,7 @@ jobs:
       - name: Install free Python packages
         run: pip install edge-tts pillow google-api-python-client google-auth
 
-      - name: Generate a starter story draft
+      - name: Generate Ultimate King-style KAEEL story and shot list
         run: python scripts/generate_story.py
 
       - name: Generate Hinglish voice
@@ -46,12 +46,15 @@ jobs:
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
         run: python scripts/upload_to_drive.py
 
-      - name: Save story, voice and video
+      - name: Save story, voice, shot list and video
         uses: actions/upload-artifact@v4
         with:
           name: kahaniverse-story-voice-video
           path: |
             output/story.txt
+            output/story-title.txt
+            output/shot-list.md
+            output/scene-prompts.json
             output/voice.mp3
             output/kahaniverse-short.mp4
             output/visual-sources.txt
