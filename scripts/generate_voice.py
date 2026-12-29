@@ -3,8 +3,11 @@ import asyncio
 import random
 import edge_tts
 
-# Keep one consistent Hindi male voice for the channel.
+# Consistent, lower-pitched Hindi male narration for the channel.
+# Keep this voice identity and tuning stable between episodes.
 VOICE = "hi-IN-MadhurNeural"
+RATE = "-8%"
+PITCH = "-12Hz"
 
 async def generate_with_retry(text, output_path):
     last_error = None
@@ -13,11 +16,17 @@ async def generate_with_retry(text, output_path):
             communicate = edge_tts.Communicate(
                 text,
                 voice=VOICE,
-                rate="-6%",
-                pitch="-5Hz",
+                rate=RATE,
+                pitch=PITCH,
+                volume="+0%",
             )
             await communicate.save(str(output_path))
-            print(f"Voice generated with {VOICE}: {output_path}")
+            if not output_path.exists() or output_path.stat().st_size < 1024:
+                raise RuntimeError("TTS output is missing or unexpectedly small")
+            print(
+                f"Voice generated: {VOICE}, rate={RATE}, pitch={PITCH}: "
+                f"{output_path}"
+            )
             return
         except Exception as exc:
             last_error = exc
@@ -37,11 +46,9 @@ async def main():
     text_path = Path("output/story.txt")
     if not text_path.exists():
         raise FileNotFoundError("output/story.txt was not created")
-
     text = text_path.read_text(encoding="utf-8").strip()
     if not text:
         raise ValueError("Story text is empty")
-
     output = Path("output")
     output.mkdir(exist_ok=True)
     await generate_with_retry(text, output / "voice.mp3")
