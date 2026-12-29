@@ -7,21 +7,25 @@ OUT = Path("output")
 OUT.mkdir(exist_ok=True)
 DEST = OUT / "ai-3d-scene-test.mp4"
 
+# Original scene direction based on the user's reference:
+# polished stylized 3D game-cinematic animation, expressive character,
+# detailed fantasy environment, warm dramatic lighting and bold readable action.
 PROMPT = (
-    "A polished Roblox-inspired 3D animated suspense story scene, with unmistakable "
-    "blocky toy-like game avatars: square heads, rectangular torsos, simple geometric "
-    "arms and legs, smooth plastic-like materials, expressive simple faces. One original "
-    "fictional blocky avatar with a dark hoodie and dark trousers walks slowly along "
-    "an abandoned Roblox-like railway platform at night. The camera follows from behind "
-    "at a medium-wide angle. A second tall dark blocky shadow avatar becomes visible "
-    "in the distance under a flickering platform light. The main avatar stops, turns "
-    "its square head and upper body toward the shadow, then takes one cautious step "
-    "back. Keep the same avatar design, hoodie colour, body proportions and platform "
-    "layout throughout the entire shot. Clearly readable continuous character movement, "
-    "smooth simple game animation, cinematic suspense lighting, blue moonlight, soft fog, "
-    "glowing lamps, detailed stylized 3D game environment, professional animated game "
-    "story look, vertical-friendly centered composition, no photorealistic humans, "
-    "no realistic skin, no text, no subtitles, no logos, no watermark."
+    "Create a short, polished, fully 3D animated fantasy game-cinematic scene. "
+    "Show one original, stylized cartoon 3D fantasy warrior boss character standing "
+    "inside a richly detailed medieval stone castle hall. The character has a large "
+    "expressive face, a strong readable silhouette, ornate dark metallic armor with "
+    "gold trim, a dramatic shoulder cape and two curved decorative horns on the helmet. "
+    "This must look like a high-quality 3D video game cinematic, with smooth sculpted "
+    "materials, appealing proportions, detailed textures and expressive facial animation, "
+    "not a real human and not a 2D illustration. The character slowly raises its head, "
+    "smiles confidently, then turns slightly toward the camera while the camera makes "
+    "a gentle cinematic push-in. Subtle natural body movement, blinking, small armor "
+    "movement and atmospheric particles. Castle stone walls, warm torchlight, soft "
+    "purple and amber cinematic lighting, depth of field and rich environmental detail. "
+    "Keep the same character identity, armor, horns, face and proportions throughout "
+    "the entire shot. Center the character for a vertical social video crop. "
+    "No captions, no text, no logos, no watermark, no scene cuts."
 )
 
 def locate_video(value):
@@ -45,7 +49,7 @@ def main():
         raise RuntimeError("HF_TOKEN is missing. Add it as a GitHub Actions repository secret.")
     print("Connecting to the public Wan 2.2 text-to-video ZeroGPU Space...")
     client = Client("mastaP/wan22-remix-sfw-t2v", token=token, verbose=True)
-    print("Submitting one Roblox-inspired blocky 3D animation test. This uses Hugging Face daily ZeroGPU quota.")
+    print("Submitting one original 3D fantasy game-cinematic style test.")
     result = client.predict(PROMPT, api_name="/generate_video")
     video_path = locate_video(result)
     if not video_path:
@@ -55,7 +59,7 @@ def main():
     if size_mb < 0.05:
         raise RuntimeError("The generated MP4 is unexpectedly small.")
     print(f"SUCCESS: saved generated moving video to {DEST} ({size_mb:.2f} MB)")
-    print("This is an actual AI-generated video clip, not a still-image slideshow.")
+    print("This is an actual AI-generated moving video clip, not a still-image slideshow.")
 
 if __name__ == "__main__":
     main()
