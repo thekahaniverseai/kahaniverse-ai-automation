@@ -1,53 +1,80 @@
+"""Generate an original Hinglish fantasy/mystery story starring KAEEL.
 
+KAEEL is the permanent lead character of KahaniVerse AI. Keep his identity
+consistent in every story. Do not invent a different lead or rename him.
+The visual appearance is governed by the approved user reference image; this
+script does not redefine his face, hair, proportions, or base outfit.
+"""
 from datetime import datetime
 from pathlib import Path
 import random
 
-hooks = [
-    "Raat ke 3 baje Aarav ke phone par ek unknown number se call aaya.",
-    "Meera ko apne phone mein ek aisa video mila jo usne kabhi record nahi kiya tha.",
-    "Ek sunsaan railway station par Kabir ko apne naam ki announcement sunai di.",
-    "Riya ko har raat exactly 12 baje ek unknown message milta tha.",
-    "Aaj uske ghar ke CCTV mein ek aisa insaan dikha jo ghar mein tha hi nahi."
+STORY_SEEDS = [
+    {
+        "title": "The Door Beneath the City",
+        "world": "an ancient city built above a sealed underground kingdom",
+        "mystery": "a glowing symbol that appears on KAEEL's hand every midnight",
+        "threat": "a forgotten guardian that can erase memories",
+        "reveal": "the guardian is protecting the city from something even older",
+        "choice": "save the city by opening the seal, or keep the truth buried",
+    },
+    {
+        "title": "The Last Player Online",
+        "world": "a deserted fantasy game world where the sky has stopped moving",
+        "mystery": "a message addressed to KAEEL from a player who vanished years ago",
+        "threat": "a shadow warrior copying KAEEL's every move",
+        "reveal": "the shadow is a warning from a future version of the world",
+        "choice": "destroy the world gate, or enter it and face what is waiting",
+    },
+    {
+        "title": "The Crown That Chose Nobody",
+        "world": "a kingdom where magical crowns choose the strongest warrior",
+        "mystery": "an ancient crown that stays dark whenever KAEEL approaches",
+        "threat": "a champion who steals the powers of defeated warriors",
+        "reveal": "the crown is testing courage, not strength",
+        "choice": "fight for the throne, or risk everything to protect the people",
+    },
+    {
+        "title": "The Hour That Disappeared",
+        "world": "a mountain fortress trapped inside a repeating night",
+        "mystery": "a clock that moves only when KAEEL tells the truth",
+        "threat": "a time hunter collecting the missing minutes",
+        "reveal": "KAEEL's forgotten promise started the time loop",
+        "choice": "restore the past and lose his powers, or break time forever",
+    },
 ]
 
-middle = [
-    "Usne message open kiya. Usmein sirf ek line likhi thi: 'Peeche mat dekhna.'",
-    "Usne camera recording check ki, lekin video mein uske peeche koi khada tha.",
-    "Achanak lights band ho gayi aur kisi ne dheere se uska naam pukara.",
-    "Phone par ek naya message aaya: 'Main tumhare bilkul paas hoon.'",
-    "Usne darwaza khola, lekin saamne koi nahi tha. Sirf ek purani photograph padi thi."
-]
+def build_story(seed):
+    title = seed["title"]
+    scenes = [
+        f"Kahani ka naam hai: {title}. Ek aisi duniya mein, {seed['world']}.",
+        f"KAEEL ko sab normal lag raha tha, jab tak usne {seed['mystery']} nahi dekha. "
+        "Usne bhaagne ke bajaye sach jaanne ka faisla kiya.",
+        f"Raasta aasaan nahi tha. Har mod par naye traps, ajeeb creatures aur purane raaz uska intezaar kar rahe the. "
+        "Lekin KAEEL har challenge ke saath aur zyada focused hota gaya.",
+        f"Phir saamne aaya asli khatra: {seed['threat']}. "
+        "Uski power ke saamne KAEEL ki saari training kam pad rahi thi.",
+        f"Jab sab kuch khatam hota hua laga, tab ek sach saamne aaya: {seed['reveal']}. "
+        "KAEEL samajh gaya ki asli test uski power ka nahi, uske decision ka hai.",
+        f"Ab uske saamne sirf ek raasta tha: {seed['choice']}. "
+        "Usne gehri saans li aur apni poori himmat ke saath aage badha.",
+        "Agle hi pal ek zabardast energy blast se poori duniya roshan ho gayi. "
+        "Dhool hati, toh KAEEL ab bhi khada tha — lekin uski journey abhi khatam nahi hui thi.",
+        "Kyunki door andhere mein ek naya symbol chamak raha tha. Aur is baar, us par KAEEL ka naam likha tha.",
+        "Agar tum KAEEL ki next journey dekhna chahte ho, KahaniVerse AI ko follow karo. Stories Beyond Imagination.",
+    ]
+    return title, scenes
 
-twists = [
-    "Lekin sabse bada shock tab laga jab usne caller ki photo dekhi... woh khud tha!",
-    "Video ke last frame mein uska future version camera ki taraf dekhkar muskura raha tha.",
-    "Usne gallery check ki. Agli photo mein woh khud gayab tha.",
-    "Phone par final message aaya: 'Ab tumhari baari hai.'",
-    "CCTV mein ab woh akela nahi tha... uske peeche koi aur bhi khada tha."
-]
+def main():
+    random.seed()
+    title, scenes = build_story(random.choice(STORY_SEEDS))
+    output = Path("output")
+    output.mkdir(exist_ok=True)
+    content = "\n\n".join(scenes)
+    (output / "story.txt").write_text(content, encoding="utf-8")
+    (output / "story-title.txt").write_text(title + "\n", encoding="utf-8")
+    print(f"Generated KAEEL story: {title}")
+    print(content)
 
-endings = [
-    "Aur tabhi uske peeche se kisi ne kaha... 'Finally, tumne mujhe dekh liya.'",
-    "Usne phone band kar diya, lekin message phir bhi screen par aa raha tha.",
-    "Subah police ko ghar khaali mila. Lekin phone abhi bhi ring kar raha tha.",
-    "Us raat ke baad uska naam kisi ne dobara nahi suna.",
-    "Screen black hui aur ek last notification aaya: 'Part 2 soon...'"
-]
-
-story = [
-    random.choice(hooks),
-    random.choice(middle),
-    random.choice(twists),
-    random.choice(endings),
-    "Aisi hi mysterious stories ke liye follow karo KahaniVerse AI.",
-    "Stories Beyond Imagination..."
-]
-
-content = "\n\n".join(story)
-
-output = Path("output")
-output.mkdir(exist_ok=True)
-(output / "story.txt").write_text(content, encoding="utf-8")
-
-print(content)
+if __name__ == "__main__":
+    main()
