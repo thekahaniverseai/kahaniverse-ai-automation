@@ -29,7 +29,7 @@ def main():
     if not 1<=len(videos)<=3: raise RuntimeError(f"Expected 1-3 MP4s in {day}, found {len(videos)}")
     drive,auth=client()
     q=f"name='{date}' and mimeType='application/vnd.google-apps.folder' and '{parent}' in parents and trashed=false"
-    found=drive.files().list(q=q,fields="files(id,name)",pageSize=10,supportsAllDrives=True,includeItemsFromAllDrives=True).execute().get("files",[])
+    found=drive.files().list(q=q,fields="files(id,name)",pageSize=10,corpora="allDrives",supportsAllDrives=True,includeItemsFromAllDrives=True).execute().get("files",[])
     if found: folder_id=found[0]["id"]
     else: folder_id=drive.files().create(body={"name":date,"mimeType":"application/vnd.google-apps.folder","parents":[parent]},fields="id",supportsAllDrives=True).execute()["id"]
     for video in videos:
