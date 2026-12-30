@@ -99,24 +99,36 @@ def render(story,i,day):
     clips=sorted(BG.glob("*.mp4")); stills=sorted(list(BG.glob("*.jpg"))+list(BG.glob("*.png")))
     safe=re.sub(r"[^A-Za-z0-9]+","_",story["title"]).strip("_")[:36]
     out=day/f"KahaniVerse_{i+1:02d}_{safe}.mp4"
-    sub=f"subtitles={ass.as_posix()}"
-    if clips:
-        bg=random.choice(clips); vf=f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{sub}"
-        cmd(["ffmpeg","-y","-stream_loop","-1","-i",str(bg),"-i",str(voice),"-vf",vf,"-map","0:v:0","-map","1:a:0","-t",str(duration),"-r",str(FPS),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",str(out)])
-        visual=f"Looped reusable background video: {bg.name}"
-    else:
-        still=work/"fallback.jpg"
-        if stills:
-            bg=random.choice(stills); Image.open(bg).convert("RGB").resize((W,H)).save(still)
-            visual=f"Still image with camera motion: {bg.name}"
+    segment_len=duration/5
+    segments=[]; notes=[]
+    for j,scene in enumerate(story["scenes"]):
+        seg=work/f"scene_{j+1:02d}.mp4"
+        if clips:
+            source=clips[(i+j)%len(clips)]
+            vf=f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}"
+            cmd(["ffmpeg","-y","-stream_loop","-1","-i",str(source),"-t",str(segment_len),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-r",str(FPS),str(seg)])
+            notes.append(f"Scene {j+1}: animated clip {source.name}")
         else:
-            fallback_bg(still,i+datetime.now().day,story["scenes"])
-            visual="Procedural fantasy background with slow camera motion; not character animation"
-        vf=f"scale={W}:{H},zoompan=z='min(zoom+0.0007,1.10)':d=1:s={W}x{H}:fps={FPS},{sub}"
-        cmd(["ffmpeg","-y","-loop","1","-i",str(still),"-i",str(voice),"-vf",vf,"-map","0:v:0","-map","1:a:0","-t",str(duration),"-r",str(FPS),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",str(out)])
+            still=work/f"scene_{j+1:02d}.jpg"
+            if stills:
+                source=stills[(i+j)%len(stills)]
+                Image.open(source).convert("RGB").resize((W,H)).save(still)
+                notes.append(f"Scene {j+1}: still background {source.name} with slow camera motion")
+            else:
+                fallback_bg(still,i*10+j+datetime.now().day,[scene])
+                notes.append(f"Scene {j+1}: procedural fantasy card; not 3D character animation")
+            vf=f"scale={W}:{H},zoompan=z='min(zoom+0.0008,1.12)':d=1:s={W}x{H}:fps={FPS}"
+            cmd(["ffmpeg","-y","-loop","1","-i",str(still),"-t",str(segment_len),"-vf",vf,"-an","-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-r",str(FPS),str(seg)])
+        segments.append(seg)
+    concat=work/"visuals.txt"
+    concat.write_text("".join(f"file '{p.resolve().as_posix()}'\n" for p in segments),encoding="utf-8")
+    visual_track=work/"visual_track.mp4"
+    cmd(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-c","copy",str(visual_track)])
+    vf=f"subtitles={ass.as_posix()}"
+    cmd(["ffmpeg","-y","-i",str(visual_track),"-i",str(voice),"-vf",vf,"-map","0:v:0","-map","1:a:0","-t",str(duration),"-r",str(FPS),"-c:v","libx264","-preset","veryfast","-crf","22","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k","-movflags","+faststart",str(out)])
     (work/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2),encoding="utf-8")
-    (work/"visual-note.txt").write_text(visual+"\n",encoding="utf-8")
-    print(f"Created {out} | {duration:.1f}s | {visual}")
+    (work/"visual-note.txt").write_text("\n".join(notes)+"\n",encoding="utf-8")
+    print(f"Created {out} | {duration:.1f}s | five visual segments")
     return out
 
 def main():
