@@ -1,10 +1,9 @@
 name: KahaniVerse AI - Daily Story Drafts
 
+# Legacy one-video still-image workflow is kept for manual use only.
+# The new scheduled 3-Shorts pipeline is auto_shorts.yml.
 on:
   workflow_dispatch:
-  schedule:
-    # 09:00, 14:00 and 20:00 India time (UTC)
-    - cron: "30 3,8,14 * * *"
 
 permissions:
   contents: read
@@ -15,47 +14,32 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Install FFmpeg and fonts
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-dejavu-core
-
       - name: Install free Python packages
         run: pip install edge-tts pillow google-api-python-client google-auth
-
-      - name: Generate Ultimate King-style KAEEL story and shot list
+      - name: Generate story
         run: python scripts/generate_story.py
-
-      - name: Generate Hinglish voice
+      - name: Generate voice
         run: python scripts/generate_voice.py
-
-      - name: Create vertical story video
+      - name: Create vertical video
         run: python scripts/create_video.py
-
       - name: Upload video to Google Drive (when authorized)
         env:
-          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
-          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_CLIENT_ID: \${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: \${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_DRIVE_FOLDER_ID: \${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          GOOGLE_REFRESH_TOKEN: \${{ secrets.GOOGLE_REFRESH_TOKEN }}
         run: python scripts/upload_to_drive.py
-
-      - name: Save story, voice, shot list and video
+      - name: Save output artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kahaniverse-story-voice-video
-          path: |
-            output/story.txt
-            output/story-title.txt
-            output/shot-list.md
-            output/scene-prompts.json
-            output/voice.mp3
-            output/kahaniverse-short.mp4
-            output/visual-sources.txt
-          retention-days: 7
+          name: kahaniverse-legacy-story-video
+          path: output/
+          retention-days: 3
