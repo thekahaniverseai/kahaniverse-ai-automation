@@ -34,24 +34,24 @@ jobs:
         run: pip install edge-tts pillow google-api-python-client google-auth google-auth-httplib2
       - name: Generate vertical English Shorts
         env:
-          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: \${{ vars.GEMINI_MODEL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           TTS_VOICE: en-IN-PrabhatNeural
         run: |
-          COUNT="\${{ github.event.inputs.count || '3' }}"
+          COUNT="${{ github.event.inputs.count || '3' }}"
           python scripts/generate_shorts.py --count "$COUNT"
       - name: Upload date-wise folder to Google Drive
         env:
-          GOOGLE_SERVICE_ACCOUNT_JSON: \${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
-          GOOGLE_DRIVE_FOLDER_ID: \${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
-          GOOGLE_CLIENT_ID: \${{ secrets.GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: \${{ secrets.GOOGLE_CLIENT_SECRET }}
-          GOOGLE_REFRESH_TOKEN: \${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_DRIVE_FOLDER_ID: ${{ secrets.GOOGLE_DRIVE_FOLDER_ID }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
         run: python scripts/upload_shorts_to_drive.py
       - name: Save backup artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kahani-verse-shorts-\${{ github.run_id }}
+          name: kahani-verse-shorts-${{ github.run_id }}
           path: output/
           if-no-files-found: error
           retention-days: 3
