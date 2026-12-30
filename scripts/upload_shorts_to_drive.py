@@ -1,4 +1,4 @@
-"""Upload daily MP4s to Drive using a Shared-Drive service account or OAuth My Drive."""
+"""Upload generated MP4s to Drive using a Shared-Drive service account or OAuth My Drive."""
 import json, os
 from datetime import datetime
 from pathlib import Path
@@ -26,7 +26,7 @@ def main():
     if not parent: raise RuntimeError("GOOGLE_DRIVE_FOLDER_ID is required")
     date=datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
     day=Path("output")/date; videos=sorted(day.glob("*.mp4"))
-    if len(videos)!=3: raise RuntimeError(f"Expected 3 MP4s in {day}, found {len(videos)}")
+    if not 1<=len(videos)<=3: raise RuntimeError(f"Expected 1-3 MP4s in {day}, found {len(videos)}")
     drive,auth=client()
     q=f"name='{date}' and mimeType='application/vnd.google-apps.folder' and '{parent}' in parents and trashed=false"
     found=drive.files().list(q=q,fields="files(id,name)",pageSize=10,supportsAllDrives=True,includeItemsFromAllDrives=True).execute().get("files",[])
@@ -36,5 +36,5 @@ def main():
         media=MediaFileUpload(str(video),mimetype="video/mp4",resumable=True)
         f=drive.files().create(body={"name":video.name,"parents":[folder_id]},media_body=media,fields="id,name,webViewLink",supportsAllDrives=True).execute()
         print(f"Uploaded {f.get('name')} {f.get('webViewLink','')}")
-    print(f"Drive upload complete for {date}; auth={auth}.")
+    print(f"Drive upload complete for {date}; {len(videos)} video(s); auth={auth}.")
 if __name__=="__main__": main()
