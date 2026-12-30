@@ -38,14 +38,30 @@ def gemini_story(i):
         return FALLBACKS[i%len(FALLBACKS)]
 
 async def tts(text,path):
-    for attempt in range(3):
+    # Edge TTS is a community endpoint and can temporarily disconnect or rate-limit.
+    # Retry with increasing delays, then fall back to locally installed eSpeak NG.
+    last_error=None
+    for attempt in range(4):
         try:
+            if path.exists(): path.unlink()
             await edge_tts.Communicate(text,voice=VOICE,rate="-3%",pitch="-4Hz").save(str(path))
-            if path.exists() and path.stat().st_size>1500: return
-            raise RuntimeError("TTS output missing or too small")
-        except Exception:
-            if attempt==2: raise
-            await asyncio.sleep(4*(attempt+1))
+            if path.exists() and path.stat().st_size>1500:
+                print(f"TTS: generated narration with Edge TTS ({VOICE}).")
+                return
+            raise RuntimeError("Edge TTS output missing or too small")
+        except Exception as exc:
+            last_error=exc
+            print(f"Edge TTS attempt {attempt+1}/4 failed: {type(exc).__name__}: {exc}")
+            if attempt<3:
+                await asyncio.sleep(5*(attempt+1))
+    print(f"Edge TTS unavailable after retries; switching to local eSpeak NG: {last_error}")
+    wav=path.with_suffix(".wav")
+    subprocess.run(["espeak-ng","-v","en-us","-s","148","-p","38","-w",str(wav),text],check=True)
+    subprocess.run(["ffmpeg","-y","-i",str(wav),"-codec:a","libmp3lame","-q:a","3",str(path)],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    wav.unlink(missing_ok=True)
+    if not path.exists() or path.stat().st_size<1500:
+        raise RuntimeError("Both Edge TTS and local eSpeak NG failed to create usable narration audio")
+    print("TTS: generated narration with local eSpeak NG fallback (voice quality is more robotic).")
 
 def cmd(args): subprocess.run(args,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
 def ass_time(t):
